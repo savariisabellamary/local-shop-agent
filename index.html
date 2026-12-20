@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Independent Shop Agent</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f6f7f9; color: #16181d; }
+    .card { max-width: 640px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+    label { display: block; font-size: 14px; margin-top: 12px; font-weight: 600; }
+    input, button { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 10px; border-radius: 8px; border: 1px solid #cbd2d9; font-size: 15px; }
+    button { background: #111827; color: #fff; border: none; font-weight: 600; cursor: pointer; margin-top: 14px; }
+    button.secondary { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; margin-top: 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip { width: auto; margin: 0; padding: 6px 12px; font-size: 13px; border-radius: 999px; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; font-weight: 500; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 12px; white-space: pre-wrap; }
+    .pill { display: inline-block; font-size: 12px; background: #eef2ff; color: #3730a3; padding: 4px 8px; border-radius: 999px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="pill" id="status">Loading manifest...</span>
+    <h1 id="shopTitle">Shop Agent</h1>
+    <p id="hours"></p>
+
+    <label>Quick Sample Prompts</label>
+    <div class="chips">
+      <button type="button" class="chip" data-q="Dairy-free breakfast options" data-b="200">Dairy-free breakfast</button>
+      <button type="button" class="chip" data-q="Snacks and tiffin" data-b="150">Under ₹150</button>
+      <button type="button" class="chip" data-q="Sweet treat or cake" data-b="100">Sweet treat</button>
+    </div>
+
+    <label for="query">What do you want to order or ask?</label>
+    <input id="query" value="Dairy-free breakfast options" />
+
+    <label for="budget">Budget (INR, optional)</label>
+    <input id="budget" type="number" placeholder="e.g. 200" />
+
+    <label for="apiKey">Optional BYO API Key (session only, never saved)</label>
+    <input id="apiKey" type="password" placeholder="sk-... (leave blank for offline demo)" />
+
+    <button id="runBtn" type="button">Run Agent Network</button>
+    <button id="inspectBtn" type="button" class="secondary">Inspect Live JSON Manifest</button>
+
+    <div id="jsonPanel" class="hidden">
+      <h3>agent-network.json &amp; menu.json</h3>
+      <pre id="jsonView">Loading...</pre>
+    </div>
+
+    <h3>Agent Trace</h3>
+    <pre id="trace">Waiting...</pre>
+
+    <h3>Draft Summary (Mock / No Payment)</h3>
+    <pre id="summary">Waiting...</pre>
+  </div>
+
+  <script type="module">
+    import { loadManifest, runAgentFlow } from "./runtime.js";
+    let state = null;
+
+    loadManifest().then(({ manifest, menu }) => {
+      state = { manifest, menu };
+      document.getElementById("shopTitle").textContent = menu.shop_name;
+      document.getElementById("hours").textContent = `Pickup: ${menu.pickup_hours} | Cutoff: ${menu.last_order_cutoff}`;
+      document.getElementById("status").textContent = `Manifest v${manifest.version} ready`;
+      document.getElementById("jsonView").textContent = JSON.stringify({ manifest, menu }, null, 2);
+    }).catch(() => {
+      document.getElementById("status").textContent = "Serve over HTTP/GitHub Pages";
+    });
+
+    async function executeRun() {
+      if (!state) return;
+      const out = await runAgentFlow({
+        query: document.getElementById("query").value.trim(),
+        budget: Number(document.getElementById("budget").value) || 0,
+        apiKey: document.getElementById("apiKey").value.trim(),
+        menu: state.menu
+      });
+      document.getElementById("status").textContent = `Mode: ${out.mode}`;
+      document.getElementById("trace").textContent = out.trace.join("\n");
+      document.getElementById("summary").textContent = out.summary;
+    }
+
+    document.getElementById("runBtn").addEventListener("click", executeRun);
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.getElementById("query").value = chip.dataset.q;
+        document.getElementById("budget").value = chip.dataset.b;
+        executeRun();
+      });
+    });
+
+    document.getElementById("inspectBtn").addEventListener("click", () => {
+      const panel = document.getElementById("jsonPanel");
+      const isHidden = panel.classList.toggle("hidden");
+      document.getElementById("inspectBtn").textContent = isHidden
+        ? "Inspect Live JSON Manifest"
+        : "Hide JSON Manifest";
+    });
+  </script>
+</body>
+</html>
