@@ -1,0 +1,12 @@
+{
+  "shop_name": "Corner Tiffin & Bakehouse",
+  "pickup_hours": "07:30-21:30 IST",
+  "last_order_cutoff": "21:00 IST",
+  "currency": "INR",
+  "items": [
+    { "id": "idli-set", "name": "Idli Set (3 pcs)", "price": 60, "veg": true, "allergens": ["none"] },
+    { "id": "masala-dosa", "name": "Masala Dosa", "price": 95, "veg": true, "allergens": ["none"] },
+    { "id": "paneer-roll", "name": "Paneer Wrap", "price": 130, "veg": true, "allergens": ["dairy", "gluten"] },
+    { "id": "banana-cake", "name": "Banana Tea Cake Slice", "price": 80, "veg": true, "allergens": ["egg", "gluten"] }
+  ]
+}
