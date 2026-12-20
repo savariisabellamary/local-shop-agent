@@ -1,0 +1,20 @@
+{
+  "name": "Mambalam Tiffin & Bakery Agent Network",
+  "version": "0.1.0",
+  "shop_type": "independent_local_business",
+  "catalog_url": "./menu.json",
+  "agents": [
+    {
+      "id": "catalog_agent",
+      "role": "Matches user requests against menu items, prices, and dietary tags."
+    },
+    {
+      "id": "policy_agent",
+      "role": "Checks cutoff times, pickup windows, and budget constraints."
+    },
+    {
+      "id": "draft_agent",
+      "role": "Builds a non-binding pickup summary with explicit human confirmation."
+    }
+  ]
+}
